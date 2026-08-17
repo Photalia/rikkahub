@@ -194,6 +194,10 @@ const api = {
 export async function requestWebAuthToken(password: string): Promise<WebAuthTokenResponse> {
   const response = await api.post<WebAuthTokenResponse>("auth/token", { password });
   setWebAuthToken(response.token, response.expiresAt);
+
+  // Verify the freshly stored token before reloading the page. Without this probe, an
+  // authentication regression produces an endless password -> reload -> 401 loop.
+  await api.get("conversations/paged?offset=0&limit=1");
   return response;
 }
 

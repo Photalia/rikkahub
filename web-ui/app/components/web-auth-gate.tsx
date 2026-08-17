@@ -14,13 +14,20 @@ export function WebAuthGate() {
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const openRef = React.useRef(false);
 
   React.useEffect(() => {
     return onWebAuthRequired(() => {
+      // The unauthenticated events stream retries every second and can emit repeated
+      // auth-required events. Only reset the form when opening the gate for the first time;
+      // otherwise every retry would erase the character the user just typed.
+      if (!openRef.current) {
+        openRef.current = true;
+        setSubmitting(false);
+        setError(null);
+        setPassword("");
+      }
       setOpen(true);
-      setSubmitting(false);
-      setError(null);
-      setPassword("");
     });
   }, []);
 
@@ -41,6 +48,7 @@ export function WebAuthGate() {
       setError(null);
       try {
         await requestWebAuthToken(password);
+        openRef.current = false;
         setOpen(false);
         window.location.reload();
       } catch (submitError) {

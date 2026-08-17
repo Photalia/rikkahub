@@ -18,9 +18,11 @@
 # re2j has optional references that are unavailable on Android.
 -dontwarn com.google.re2j.**
 
-# Jackson TypeReference reads its anonymous subclass's generic superclass at runtime.
+# Auth0 java-jwt parses JWT headers and payloads through Jackson at runtime. R8 cannot
+# see all reflective accesses and otherwise removes classes/members required by verify().
 -keepattributes Signature,InnerClasses,EnclosingMethod
--keep,allowobfuscation class * extends com.fasterxml.jackson.core.type.TypeReference
+-keep class com.fasterxml.jackson.** { *; }
+-keep class com.auth0.jwt.** { *; }
 
 # Keep JlatexMath
 -keep class org.scilab.forge.jlatexmath.** { *; }
